@@ -15,7 +15,7 @@ export const ESSENTIAL_CATEGORIES = [
   "home_repair",
   "taxes_fees",
   "kids_family",
-  "work",
+  "parents",
   "investment",
 ];
 
@@ -37,6 +37,22 @@ export const DISCRETIONARY_CATEGORIES = [
   "gifts",
   "taxi_cabs",
   "parking_tolls",
+  "girlfriend",
+  "boyfriend",
+  "brother",
+  "sister",
+  "friends",
+  "work",
+];
+
+export const PEOPLE_SPEND_CATEGORIES = [
+  "girlfriend",
+  "boyfriend",
+  "brother",
+  "sister",
+  "parents",
+  "friends",
+  "gifts",
 ];
 
 const DISCRETIONARY_THRESHOLD_PCT = 35;
@@ -194,6 +210,18 @@ export function buildSpendingInsights({
     });
   }
 
+  const peopleSpend = sumCategoryTotals(byCategory, PEOPLE_SPEND_CATEGORIES);
+  const peopleSpendPct =
+    totalExpenses > 0 ? (peopleSpend / totalExpenses) * 100 : 0;
+  if (peopleSpend > 0 && peopleSpendPct >= 18 && totalIncome > 0) {
+    insights.push({
+      type: "info",
+      icon: "💕",
+      title: "People & gifts",
+      message: `You spent ${formatCurrency(peopleSpend)} (${peopleSpendPct.toFixed(0)}% of expenses) on family, friends, partner, and gifts. That’s meaningful — set a comfortable monthly budget so it stays intentional.`,
+    });
+  }
+
   if (discretionaryPct >= DISCRETIONARY_THRESHOLD_PCT && totalExpenses > 0) {
     const topDiscretionary = byCategory.find((c) =>
       DISCRETIONARY_CATEGORIES.includes(c._id)
@@ -204,7 +232,7 @@ export function buildSpendingInsights({
       type: "warning",
       icon: "🎭",
       title: "High lifestyle spending",
-      message: `${discretionaryPct.toFixed(0)}% of spending (${formatCurrency(discretionarySpend)}) went to non-essential categories like food, partying, shopping & entertainment.${
+      message: `${discretionaryPct.toFixed(0)}% of spending (${formatCurrency(discretionarySpend)}) went to lifestyle categories like food, shopping, entertainment & relationships.${
         topMeta
           ? ` ${topMeta.label} alone is ${formatCurrency(topDiscretionary.total)} — consider if that's aligned with your goals.`
           : ""

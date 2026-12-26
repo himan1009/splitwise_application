@@ -8,33 +8,31 @@ const parsePositiveAmount = (value) => {
   return parseFloat(amount.toFixed(2));
 };
 
-const EXPENSE_CATEGORIES = [
+const EXPENSE_CATEGORIES_ACTIVE = [
   "food",
-  "cafe_snacks",
   "groceries",
   "transport",
   "fuel",
-  "taxi_cabs",
-  "parking_tolls",
   "rent",
   "utilities",
   "household",
   "home_repair",
   "shopping",
-  "clothing",
-  "electronics",
   "subscriptions",
   "travel",
   "entertainment",
-  "partying",
-  "hobbies",
   "gym_fitness",
   "health",
   "personal_care",
   "education",
+  "girlfriend",
+  "boyfriend",
+  "brother",
+  "sister",
+  "parents",
+  "friends",
   "kids_family",
   "pets",
-  "work",
   "gifts",
   "insurance",
   "emi_loans",
@@ -42,6 +40,22 @@ const EXPENSE_CATEGORIES = [
   "investment",
   "charity",
   "other",
+];
+
+const EXPENSE_CATEGORIES_LEGACY = [
+  "cafe_snacks",
+  "taxi_cabs",
+  "parking_tolls",
+  "clothing",
+  "electronics",
+  "partying",
+  "hobbies",
+  "work",
+];
+
+const EXPENSE_CATEGORIES = [
+  ...EXPENSE_CATEGORIES_ACTIVE,
+  ...EXPENSE_CATEGORIES_LEGACY,
 ];
 
 const INCOME_CATEGORIES = [
@@ -108,7 +122,7 @@ const parseEntryDate = (dateStr) => {
 
 const getCategories = (req, res) => {
   res.json({
-    expense: EXPENSE_CATEGORIES,
+    expense: EXPENSE_CATEGORIES_ACTIVE,
     income: INCOME_CATEGORIES,
   });
 };

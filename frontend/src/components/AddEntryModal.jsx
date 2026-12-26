@@ -6,8 +6,10 @@ import DateTimeFields from "./DateTimeFields";
 import AmountInput from "./AmountInput";
 import {
   EXPENSE_CATEGORY_IDS,
+  EXPENSE_CATEGORY_GROUPS,
   INCOME_CATEGORY_IDS,
   getCategoryMeta,
+  sortExpenseCategoriesForPicker,
 } from "../constants/categories";
 import {
   combineDateAndTime,
@@ -165,12 +167,49 @@ export default function AddEntryModal({ open, onClose, onSuccess, defaultDate, e
   const selectedMeta = category ? getCategoryMeta(category) : null;
   const filteredCategories = useMemo(() => {
     const q = categoryQuery.trim().toLowerCase();
-    if (!q) return currentCategories;
-    return currentCategories.filter((cat) => {
+    const base =
+      type === "expense"
+        ? sortExpenseCategoriesForPicker(currentCategories)
+        : currentCategories;
+    if (!q) return base;
+    return base.filter((cat) => {
       const meta = getCategoryMeta(cat);
       return meta.label.toLowerCase().includes(q) || cat.includes(q);
     });
-  }, [currentCategories, categoryQuery]);
+  }, [currentCategories, categoryQuery, type]);
+
+  const expenseCategorySections = useMemo(() => {
+    if (type !== "expense" || categoryQuery.trim()) return null;
+    const visible = new Set(filteredCategories);
+    return EXPENSE_CATEGORY_GROUPS.map((group) => ({
+      ...group,
+      ids: group.ids.filter((id) => visible.has(id)),
+    })).filter((g) => g.ids.length > 0);
+  }, [type, categoryQuery, filteredCategories]);
+
+  const renderCategoryChip = (cat) => {
+    const meta = getCategoryMeta(cat);
+    const isSelected = category === cat;
+    return (
+      <button
+        key={cat}
+        type="button"
+        role="option"
+        aria-selected={isSelected}
+        onClick={() => setCategory(cat)}
+        className={
+          isSelected
+            ? "category-chip-active category-chip"
+            : "category-chip category-chip-inactive"
+        }
+      >
+        <span className="text-xl sm:text-2xl" aria-hidden>
+          {meta.icon}
+        </span>
+        <span>{meta.label}</span>
+      </button>
+    );
+  };
 
   return (
     <Modal
@@ -240,35 +279,26 @@ export default function AddEntryModal({ open, onClose, onSuccess, defaultDate, e
             autoComplete="off"
             enterKeyHint="search"
           />
-          <div className="category-grid" role="listbox" aria-label="Categories">
+          <div role="listbox" aria-label="Categories" className="space-y-4">
             {filteredCategories.length === 0 && (
-              <p className="col-span-full text-sm text-dim px-1 py-3">
+              <p className="text-sm text-dim px-1 py-3">
                 No categories match “{categoryQuery}”.
               </p>
             )}
-            {filteredCategories.map((cat) => {
-              const meta = getCategoryMeta(cat);
-              const isSelected = category === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => setCategory(cat)}
-                  className={
-                    isSelected
-                      ? "category-chip-active category-chip"
-                      : "category-chip category-chip-inactive"
-                  }
-                >
-                  <span className="text-xl sm:text-2xl" aria-hidden>
-                    {meta.icon}
-                  </span>
-                  <span>{meta.label}</span>
-                </button>
-              );
-            })}
+            {expenseCategorySections ? (
+              expenseCategorySections.map((section) => (
+                <div key={section.id}>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-dim mb-2 px-0.5">
+                    {section.label}
+                  </p>
+                  <div className="category-grid">{section.ids.map(renderCategoryChip)}</div>
+                </div>
+              ))
+            ) : (
+              <div className="category-grid">
+                {filteredCategories.map(renderCategoryChip)}
+              </div>
+            )}
           </div>
         </div>
 
